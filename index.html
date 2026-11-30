@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Love letter</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  .heart {
+    position: fixed;
+    bottom: -50px;
+    color: #ff4d6d;
+    font-size: 24px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.8; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== Love counter (top-left) ===== */
+  .love-counter {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 77, 109, 0.35);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    text-align: left;
+    animation: fadeIn 1.2s ease;
+    max-width: calc(100vw - 36px);
+  }
+  .love-counter .title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #ff8fab;
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+  .love-counter .timer {
+    font-family: 'Courier New', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e6e6e6;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .love-counter { top: 10px; left: 10px; padding: 10px 12px; }
+    .love-counter .title { font-size: 0.68rem; }
+    .love-counter .timer { font-size: 0.85rem; }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 48px 36px;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 1.2s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  #letter {
+    color: #e6e6e6;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    min-height: 200px;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    background: #ff8fab;
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+  .photo {
+    display: none;
+    width: 100%;
+    max-width: 320px;
+    border-radius: 16px;
+    margin: 24px auto 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 1s ease;
+  }
+
+  .hidden-msg {
+    display: none;
+    margin-top: 24px;
+    padding: 20px;
+    background: rgba(255, 77, 109, 0.12);
+    border: 1px solid rgba(255, 77, 109, 0.4);
+    border-radius: 16px;
+    color: #ffb3c1;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    animation: fadeIn 1s ease;
+  }
+
+  button {
+    margin-top: 32px;
+    padding: 14px 36px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #ff4d6d, #c9184a);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(255, 77, 109, 0.4);
+  }
+  button:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 12px 32px rgba(255, 77, 109, 0.6);
+  }
+  button:active { transform: scale(0.98); }
+
+  /* ===== Forever question ===== */
+  .forever {
+    display: none;
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    animation: fadeIn 1s ease;
+  }
+  .forever h2 {
+    font-size: 1.3rem;
+    color: #ff8fab;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  #yesBtn, #noBtn {
+    margin-top: 0;
+    padding: 14px 40px;
+  }
+  #noBtn {
+    background: linear-gradient(135deg, #4a4e69, #22223b);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    position: relative;
+    transition: transform 0.15s ease, left 0.15s ease, top 0.15s ease;
+  }
+  .forever-msg {
+    display: none;
+    margin-top: 24px;
+    padding: 20px;
+    background: rgba(255, 77, 109, 0.12);
+    border: 1px solid rgba(255, 77, 109, 0.4);
+    border-radius: 16px;
+    color: #ffb3c1;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    animation: fadeIn 1s ease;
+  }
+  /* ========================= */
+</style>
+</head>
+<body>
+
+<!-- Love counter -->
+<div class="love-counter">
+  <div class="title">My Love Has No Limit</div>
+  <div class="timer">
+    <span id="loveTimer">99d 99h 99m</span>
+  </div>
+</div>
+
+<div class="card">
+  <div id="letter"><span class="cursor">&nbsp;</span></div>
+
+  <img id="photo" class="photo" alt="us" />
+
+  <div id="hiddenMsg" class="hidden-msg"></div>
+
+  <button id="revealBtn" style="display:none;">one more thing… 💌</button>
+
+  <!-- Forever question -->
+  <div id="forever" class="forever">
+    <h2>Would you stay with me forever?</h2>
+    <div class="btn-row">
+      <button id="yesBtn">Yes 💗</button>
+      <button id="noBtn">No</button>
+    </div>
+    <div id="foreverMsg" class="forever-msg"></div>
+  </div>
+</div>
+
+<script>
+  const LETTER_TEXT =
+`Hey beauty,
+
+You came into my life quietly — and somehow changed everything.
+
+Before you, hard days were just something I got through alone. I didn't know that having someone who genuinely cares could make the weight feel lighter. But with you, it did.
+
+Thank you for staying through my problems — even the ones I didn't know how to talk about. Thank you for the patience you showed on days I wasn't easy to be around, and for not walking away when it would have been easier to.
+
+Thank you for the small things you probably think I don't notice: the messages that check in, the way you listen without judging, the way you make me feel less alone when everything feels heavy. I notice all of it. I always do.
+
+
+You make my life softer, warmer, better — simply by being in it.`;
+
+  const HIDDEN_MESSAGE =
+`I'm really glad it's you, Vania.
+Thank you for being my calm in the chaos. 💗`;
+
+  const PHOTO_SRC = "";    
+  const TYPE_SPEED = 35;     
+
+  const letterEl   = document.getElementById('letter');
+  const photoEl    = document.getElementById('photo');
+  const hiddenEl   = document.getElementById('hiddenMsg');
+  const revealBtn  = document.getElementById('revealBtn');
+  const foreverEl  = document.getElementById('forever');
+  const yesBtn     = document.getElementById('yesBtn');
+  const noBtn      = document.getElementById('noBtn');
+  const foreverMsg = document.getElementById('foreverMsg');
+
+  let i = 0;
+  function typeWriter() {
+    if (i < LETTER_TEXT.length) {
+      const char = LETTER_TEXT.charAt(i);
+      letterEl.innerHTML =
+        LETTER_TEXT.substring(0, i + 1) + '<span class="cursor">&nbsp;</span>';
+      i++;
+      const delay = /[.,!?]/.test(char) ? TYPE_SPEED * 6 : TYPE_SPEED;
+      setTimeout(typeWriter, delay);
+    } else {
+      letterEl.innerHTML = LETTER_TEXT;
+      if (PHOTO_SRC) {
+        photoEl.src = PHOTO_SRC;
+        photoEl.style.display = 'block';
+      }
+      revealBtn.style.display = 'inline-block';
+    }
+  }
+  window.addEventListener('load', () => setTimeout(typeWriter, 600));
+
+  revealBtn.addEventListener('click', () => {
+    hiddenEl.textContent = HIDDEN_MESSAGE;
+    hiddenEl.style.display = 'block';
+    revealBtn.style.display = 'none';
+    foreverEl.style.display = 'block';
+  });
+
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['❤', '💕', '💖', '💗'][Math.floor(Math.random() * 4)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 22) + 'px';
+    const duration = 6 + Math.random() * 6;
+    h.style.animationDuration = duration + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), duration * 1000);
+  }
+  setInterval(spawnHeart, 450);
+
+  const YES_MESSAGE =
+`I knew you'd say yes. 🥹💗
+Forever it is, Vania. I'm not going anywhere.`;
+
+  yesBtn.addEventListener('click', () => {
+    foreverMsg.textContent = YES_MESSAGE;
+    foreverMsg.style.display = 'block';
+    noBtn.style.display = 'none';
+    yesBtn.style.transform = 'scale(1.1)';
+  });
+
+  // Makes the "No" button dodge away so it can't be clicked
+  function dodgeNo() {
+    noBtn.style.position = 'relative';
+
+    const range = 150;
+    const dx = (Math.random() * 2 - 1) * range;
+    const dy = (Math.random() * 2 - 1) * range;
+
+    noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+
+  noBtn.addEventListener('mouseenter', dodgeNo);
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    dodgeNo();
+  }, { passive: false });
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    dodgeNo();
+  });
+</script>
+</body>
+</html>
